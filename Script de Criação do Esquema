@@ -1,0 +1,54 @@
+CREATE DATABASE EcommerceRefinado;
+USE EcommerceRefinado;
+
+-- 1. Tabela Cliente (Generalização para PF e PJ)
+CREATE TABLE Cliente (
+    idCliente INT AUTO_INCREMENT PRIMARY KEY,
+    Endereco VARCHAR(255),
+    TipoCliente ENUM('PF', 'PJ') NOT NULL
+);
+
+-- 2. Pessoa Física
+CREATE TABLE PessoaFisica (
+    idCliente INT PRIMARY KEY,
+    Nome VARCHAR(100) NOT NULL,
+    CPF CHAR(11) NOT NULL UNIQUE,
+    FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente)
+);
+
+-- 3. Pessoa Jurídica
+CREATE TABLE PessoaJuridica (
+    idCliente INT PRIMARY KEY,
+    RazaoSocial VARCHAR(100) NOT NULL,
+    CNPJ CHAR(14) NOT NULL UNIQUE,
+    FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente)
+);
+
+-- 4. Entrega
+CREATE TABLE Entrega (
+    idEntrega INT AUTO_INCREMENT PRIMARY KEY,
+    StatusEntrega ENUM('Processando', 'Postado', 'Em trânsito', 'Entregue') DEFAULT 'Processando',
+    CodigoRastreio VARCHAR(50) UNIQUE,
+    DataEstimada DATE
+);
+
+-- 5. Pedido
+CREATE TABLE Pedido (
+    idPedido INT AUTO_INCREMENT PRIMARY KEY,
+    idCliente INT,
+    idEntrega INT,
+    Descricao VARCHAR(255),
+    Frete FLOAT DEFAULT 10,
+    StatusPedido ENUM('Cancelado', 'Confirmado', 'Em processamento') DEFAULT 'Em processamento',
+    FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente),
+    FOREIGN KEY (idEntrega) REFERENCES Entrega(idEntrega)
+);
+
+-- 6. Pagamento (Um pedido pode ter várias formas de pagamento)
+CREATE TABLE Pagamento (
+    idPagamento INT AUTO_INCREMENT PRIMARY KEY,
+    idPedido INT,
+    TipoPagamento ENUM('Cartão', 'Boleto', 'Pix'),
+    Valor FLOAT NOT NULL,
+    FOREIGN KEY (idPedido) REFERENCES Pedido(idPedido)
+);
